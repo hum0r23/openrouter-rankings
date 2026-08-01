@@ -350,40 +350,49 @@ function fmtTime(d) {
 }
 
 /* ============ 实时拉取 ============ */
+const API_URL = 'https://openrouter.ai/api/frontend/v1/rankings/benchmarks';
+// 多数据源：官方直连 → CORS 代理中转（应对部分地区/网络环境直连被拦截）
+const SOURCES = [
+  { url: API_URL, label: '官网直连' },
+  { url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(API_URL), label: '中转代理' },
+];
+
 async function fetchLive() {
   if (fetching) return;
   fetching = true;
   const btn = $('refreshBtn');
   btn.disabled = true;
-  try {
-    const res = await fetch('https://openrouter.ai/api/frontend/v1/rankings/benchmarks', {
-      headers: { 'Accept': 'application/json' }
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const json = await res.json();
-    const aa = json?.data?.aaData;
-    if (!aa || !aa.intelligence || !aa.coding || !aa.agentic) throw new Error('unexpected payload');
+  let lastErr = '';
+  for (const src of SOURCES) {
+    try {
+      const res = await fetch(src.url, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      const aa = json?.data?.aaData;
+      if (!aa || !aa.intelligence || !aa.coding || !aa.agentic) throw new Error('unexpected payload');
 
-    const newData = {};
-    for (const cat of CATS) {
-      newData[cat] = aa[cat].slice(0, 20).map((r, i) => [
-        i + 1,
-        r.aa_name || r.heuristic_openrouter_slug || r.uid || 'Unknown',
-        slugOrg(r.permaslug || r.heuristic_openrouter_slug || r.uid),
-        typeof r.score === 'number' ? r.score : 0
-      ]);
+      const newData = {};
+      for (const cat of CATS) {
+        newData[cat] = aa[cat].slice(0, 20).map((r, i) => [
+          i + 1,
+          r.aa_name || r.heuristic_openrouter_slug || r.uid || 'Unknown',
+          slugOrg(r.permaslug || r.heuristic_openrouter_slug || r.uid),
+          typeof r.score === 'number' ? r.score : 0
+        ]);
+      }
+      DATA = newData;
+      live = true;
+      setStatus('● 实时数据（' + src.label + '）· 更新于 <span class="ts">' + fmtTime(new Date()) + '</span> · 自动刷新中', 'live');
+      render();
+      return;
+    } catch (e) {
+      lastErr = e.message;
     }
-    DATA = newData;
-    live = true;
-    setStatus('● 实时数据 · 更新于 <span class="ts">' + fmtTime(new Date()) + '</span> · 自动刷新中', 'live');
-    render();
-  } catch (e) {
-    live = false;
-    setStatus('● 离线快照 · OpenRouter API 不可用（' + e.message + '）· 每 2 分钟自动重试', 'offline');
-  } finally {
-    fetching = false;
-    btn.disabled = false;
   }
+  live = false;
+  setStatus('● 离线快照 · OpenRouter API 不可用（' + lastErr + '）· 每 2 分钟自动重试', 'offline');
+  fetching = false;
+  btn.disabled = false;
 }
 
 function manualRefresh() {
