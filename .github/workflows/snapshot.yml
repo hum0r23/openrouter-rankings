@@ -1,0 +1,41 @@
+name: Snapshot
+
+# 定时抓取 OpenRouter Rankings API，把最新数据写进 snapshot.json + index.html 内嵌快照。
+# 目的：即使访问者所在网络直连 openrouter.ai 失败，页面也能显示近期数据（最多滞后 6 小时）。
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # 每 6 小时（UTC 00/06/12/18 的第 17 分）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch and rebuild snapshot
+        run: python3 scripts/build_snapshot.py
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- snapshot.json index.html; then
+            echo "数据无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add snapshot.json index.html
+          git commit -m "chore: 刷新快照 $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push

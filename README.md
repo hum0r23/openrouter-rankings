@@ -41,9 +41,9 @@ description: AI 模型 Benchmark 实时排行榜 · 12 个 Artificial Analysis �
 | 📊 **Top 20 完整** | 每个维度展示 Top 20 完整排名 + 榜单内归一化进度条，Top 3 金银铜配色 |
 | 🔢 **样本透明** | 标注每个维度的参评模型总数（如「Top 20 / 共 23 款」），避免误读小样本榜 |
 | 🔄 **实时同步** | 页面打开即拉取，**每 10 分钟自动刷新**，离线时每 2 分钟重试 |
-| 🛡️ **离线兜底** | 内置最新一次成功拉取的数据快照，API 不可用时仍可正常浏览 |
+| 🛡️ **双层兜底** | 同域 `snapshot.json`（Actions 每 6 小时刷新）+ 页面内嵌快照，API 不可用时仍显示近期数据 |
 | 🧩 **Schema 自适应** | 解析层兼容 API 任意版本结构，新增/下线维度不会导致整页失败 |
-| 🌐 **多数据源** | 官方直连 + CORS 代理，自动降级，应对网络环境差异 |
+| 🌐 **国内可看** | 直连被墙时自动降级到同域快照，不再依赖已大面积失效的公开 CORS 代理 |
 | 🎨 **精致 UI** | 玻璃拟态卡片、渐变标题、脉冲状态点、动效进度条，深色主题 |
 | 📱 **响应式** | 自适应桌面与移动端，单列布局自动切换 |
 | 📈 **访问统计** | 集成不蒜子统计,显示 PV / UV |
@@ -73,6 +73,14 @@ OpenRouter 在 2026-11 前后重构了该接口，**旧的 `aaData.intelligence 
 
 `buildData()` 解析层同时兼容以上三种来源：任一维度缺失只跳过该维度，全部缺失才判定失败。这样 API 后续再加/减维度都不会让整页退回离线快照。
 
+### 三层数据链路
+
+1. **页面内嵌快照** —— 首屏秒开，无需任何网络请求。
+2. **同域 `snapshot.json`** —— 由 GitHub Actions 每 6 小时抓取并提交，直连被墙时也能拿到最多滞后 6 小时的数据。
+3. **官方实时接口** —— 打开页面即拉取，成功后覆盖前两者，状态栏显示 `Last-Modified` 对应的数据更新时间。
+
+公开免费 CORS 代理（allorigins / corsproxy.io / codetabs 等）在 2026-12 实测已大面积失效或强制要求 API key，因此不再作为兜底手段，改由 Actions 快照承担。
+
 ---
 
 ## 技术栈
@@ -80,7 +88,9 @@ OpenRouter 在 2026-11 前后重构了该接口，**旧的 `aaData.intelligence 
 - **HTML + CSS + 原生 JS** — 零框架、零依赖
 - **CSS Variables** — 主题与配色集中管理
 - **CSS Grid + Backdrop Filter** — 现代玻璃拟态布局
-- **fetch API + async/await** — 数据拉取与降级
+- **fetch API + async/await** — 三层数据链路与降级
+- **GitHub Actions** — 每 6 小时抓取快照并提交
+- **Python 3（仅 Actions 内）** — 快照生成脚本，零第三方依赖
 - **不蒜子 Busuanzi** — 轻量访问统计
 - **GitHub Pages** — 静态托管
 
@@ -118,10 +128,21 @@ python3 -m http.server 8000
 
 ```
 openrouter-rankings/
-├── index.html              # 单文件应用（HTML + CSS + JS 全在内）
+├── index.html                    # 单文件应用（HTML + CSS + JS + 内嵌快照）
+├── snapshot.json                 # 运行时优先加载的同域快照（Actions 定时刷新）
+├── scripts/
+│   └── build_snapshot.py         # 抓 API → 写 snapshot.json + 更新 index.html 内嵌块
+├── .github/workflows/
+│   └── snapshot.yml              # 每 6 小时定时快照
 ├── screenshots/
-│   └── preview.png         # README 预览图
+│   └── preview.png               # README 预览图
 └── README.md
+```
+
+刷新快照（本地手动）：
+
+```bash
+python3 scripts/build_snapshot.py
 ```
 
 ---
