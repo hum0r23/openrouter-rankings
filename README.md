@@ -1,6 +1,6 @@
 ---
 title: OpenRouter 模型排行榜
-description: AI 模型 Benchmark 实时排行榜 · Intelligence / Coding / Agentic Index · 基于 OpenRouter 数据，每 10 分钟自动同步。
+description: AI 模型 Benchmark 实时排行榜 · 12 个 Artificial Analysis 维度 · 基于 OpenRouter 数据，每 10 分钟自动同步。
 ---
 
 <div align="center">
@@ -14,7 +14,7 @@ description: AI 模型 Benchmark 实时排行榜 · Intelligence / Coding / Agen
 [![License](https://img.shields.io/badge/license-MIT-34d399?style=for-the-badge)](LICENSE)
 [![Auto Refresh](https://img.shields.io/badge/Auto%20Refresh-10%20min-f59e0b?style=for-the-badge&logo=clockify&logoColor=white)](#)
 
-一个零依赖、纯静态、单文件的 AI 模型排行榜页面。数据与 [openrouter.ai/rankings/benchmarks](https://openrouter.ai/rankings/benchmarks) 实时同步，展示每个维度的 Top 20 与当前冠军。
+一个零依赖、纯静态、单文件的 AI 模型排行榜页面。数据与 [openrouter.ai/rankings/benchmarks](https://openrouter.ai/rankings/benchmarks) 实时同步，展示 **12 个 Artificial Analysis 维度**各自 Top 20 与冠亚季军。
 
 </div>
 
@@ -26,7 +26,7 @@ description: AI 模型 Benchmark 实时排行榜 · Intelligence / Coding / Agen
 
 ![OpenRouter 模型排行榜预览](screenshots/preview.png)
 
-*实时数据 · 三维榜单 · Top 20 完整排名*
+*实时数据 · 12 维度 · Top 20 完整排名*
 
 </div>
 
@@ -36,11 +36,13 @@ description: AI 模型 Benchmark 实时排行榜 · Intelligence / Coding / Agen
 
 | | |
 |---|---|
-| 🎯 **三维榜单** | Intelligence Index（智能指数）/ Coding Index（编码指数）/ Agentic Index（智能体指数） |
-| 🏆 **冠军卡片** | 顶部三张卡分别展示各维度的当前第一，含组织与分数 |
-| 📊 **Top 20 完整** | 每个维度展示 Top 20 完整排名 + 渐变进度条，Top 3 金银铜配色 |
+| 🎯 **12 个维度** | 综合智能 / 编码 / 工程 / 网络安全 / 多语言 / 开放度 / 财会 / 战略运营 / 经济 / 决策 / 法律 / 医疗健康 |
+| 🏆 **冠亚季军卡片** | 顶部三张卡展示当前维度的第 1–3 名，含组织、分数与落后榜首差值 |
+| 📊 **Top 20 完整** | 每个维度展示 Top 20 完整排名 + 榜单内归一化进度条，Top 3 金银铜配色 |
+| 🔢 **样本透明** | 标注每个维度的参评模型总数（如「Top 20 / 共 23 款」），避免误读小样本榜 |
 | 🔄 **实时同步** | 页面打开即拉取，**每 10 分钟自动刷新**，离线时每 2 分钟重试 |
 | 🛡️ **离线兜底** | 内置最新一次成功拉取的数据快照，API 不可用时仍可正常浏览 |
+| 🧩 **Schema 自适应** | 解析层兼容 API 任意版本结构，新增/下线维度不会导致整页失败 |
 | 🌐 **多数据源** | 官方直连 + CORS 代理，自动降级，应对网络环境差异 |
 | 🎨 **精致 UI** | 玻璃拟态卡片、渐变标题、脉冲状态点、动效进度条，深色主题 |
 | 📱 **响应式** | 自适应桌面与移动端，单列布局自动切换 |
@@ -57,7 +59,19 @@ description: AI 模型 Benchmark 实时排行榜 · Intelligence / Coding / Agen
 https://openrouter.ai/api/frontend/v1/rankings/benchmarks
 ```
 
-页面打开时实时拉取，按 `intelligence` / `coding` / `agentic` 三个维度各取 Top 20。当 API 不可用时自动降级为页面内置快照，确保页面永不空白。
+页面打开时实时拉取，按 `data.aaData.indexes.*` 的 12 个维度各取 Top 20。当 API 不可用时自动降级为页面内置快照，确保页面永不空白。
+
+### 字段映射（2026-12 API v2）
+
+OpenRouter 在 2026-11 前后重构了该接口，**旧的 `aaData.intelligence / coding / agentic` 三个数组已被移除**：
+
+| 版本 | 结构 | 状态 |
+|---|---|---|
+| 旧（≤2026-10） | `data.aaData.{intelligence, coding, agentic}: [...]` | 已下线 |
+| 新（2026-11 起） | `data.aaData.indexes.{intelligence_index, legal_index, …}: [...]` | 现行 |
+| 编码维度替代 | `data.aaData.codingSignal.models`（FrontierCode-AA 2.0，0–1 fraction，页面 ×100 展示） | 现行 |
+
+`buildData()` 解析层同时兼容以上三种来源：任一维度缺失只跳过该维度，全部缺失才判定失败。这样 API 后续再加/减维度都不会让整页退回离线快照。
 
 ---
 
@@ -129,7 +143,7 @@ openrouter-rankings/
 }
 ```
 
-想新增一个榜单维度？改 `CATS` / `CAT_META`，并在 `FALLBACK` 里加一份兜底数据即可。
+想新增或重排榜单维度？改 `DIM_ORDER`（展示顺序）与 `DIM_META`（中文名 / 英文名 / 副标题 / 说明），并在 `FALLBACK` / `FALLBACK_COUNTS` 里补一份兜底数据即可。未在 `DIM_META` 中声明的维度会自动以标题化 key 显示，不会报错。
 
 ---
 

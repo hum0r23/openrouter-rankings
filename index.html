@@ -31,10 +31,10 @@
     min-height: 100vh;
     padding: 40px 20px 80px;
   }
-  .wrap { max-width: 860px; margin: 0 auto; }
+  .wrap { max-width: 880px; margin: 0 auto; }
 
   /* ---------- Header ---------- */
-  header { text-align: center; margin-bottom: 36px; }
+  header { text-align: center; margin-bottom: 34px; }
   .kicker {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 12px; letter-spacing: 2.5px; color: var(--muted);
@@ -55,7 +55,7 @@
   .sub b { color: #c7cdf0; font-weight: 600; }
 
   .status {
-    display: inline-flex; align-items: center; gap: 8px;
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
     margin-top: 14px; padding: 6px 14px; border-radius: 999px;
     background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
     font-size: 12.5px; color: var(--muted);
@@ -68,7 +68,7 @@
   .status.offline .pulse { background: var(--offline); box-shadow: 0 0 0 0 rgba(245,158,11,.5); animation: none; }
   .status .ts { font-variant-numeric: tabular-nums; color: #c7cdf0; }
   .refresh-btn {
-    margin-left: 10px; border: none; background: rgba(99,102,241,.18);
+    margin-left: 4px; border: none; background: rgba(99,102,241,.18);
     color: #a5b4fc; font-size: 11.5px; font-weight: 600; font-family: inherit;
     padding: 3px 10px; border-radius: 999px; cursor: pointer; transition: background .2s;
   }
@@ -81,7 +81,7 @@
   }
 
   /* ---------- Champion cards ---------- */
-  .champs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+  .champs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
   .champ {
     background: var(--card); border: 1px solid var(--card-border);
     border-radius: 16px; padding: 16px 18px; position: relative; overflow: hidden;
@@ -94,29 +94,47 @@
     background: linear-gradient(90deg, var(--accent), var(--accent2));
     opacity: .9;
   }
-  .champ .lbl { font-size: 11.5px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; }
+  .champ.c1::before { background: linear-gradient(90deg, #f5b94c, #d98e2b); }
+  .champ.c2::before { background: linear-gradient(90deg, #e8edf7, #b8c2d4); }
+  .champ.c3::before { background: linear-gradient(90deg, #e09e5f, #b56a2e); }
+  .champ .lbl {
+    font-size: 11px; letter-spacing: 1px; color: var(--muted);
+    display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .medal {
+    width: 16px; height: 16px; border-radius: 5px; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 800; color: #1a1206;
+  }
+  .medal.m1 { background: linear-gradient(135deg, #f5b94c, #d98e2b); }
+  .medal.m2 { background: linear-gradient(135deg, #e8edf7, #b8c2d4); color: #222836; }
+  .medal.m3 { background: linear-gradient(135deg, #e09e5f, #b56a2e); color: #241205; }
   .champ .model { font-size: 15px; font-weight: 700; margin: 8px 0 4px; line-height: 1.35; }
   .champ .org { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-  .champ .score { font-size: 30px; font-weight: 800; margin-top: 8px; font-variant-numeric: tabular-nums; }
-  .champ .score small { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .champ .score { font-size: 30px; font-weight: 800; margin-top: 8px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .champ .score small { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .champ .gap { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .champ .gap.up { color: #34d399; }
 
-  /* ---------- Tabs ---------- */
-  .tabs {
-    display: flex; gap: 8px; margin-bottom: 18px;
-    background: rgba(255,255,255,0.04); padding: 6px; border-radius: 14px;
-    border: 1px solid var(--card-border);
-  }
+  /* ---------- Tabs (chips) ---------- */
+  .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
   .tab {
-    flex: 1; padding: 11px 10px; border: none; border-radius: 10px;
-    background: transparent; color: var(--muted); font-size: 14px; font-weight: 600;
-    cursor: pointer; font-family: inherit; transition: all .25s ease;
+    padding: 7px 13px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
+    color: var(--muted); font-size: 13px; font-weight: 600; font-family: inherit;
+    transition: all .2s ease; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
   }
-  .tab:hover { color: var(--text); }
+  .tab:hover { color: var(--text); border-color: rgba(139,92,246,.4); }
+  .tab .n { font-size: 11px; font-weight: 700; opacity: .55; font-variant-numeric: tabular-nums; }
   .tab.active {
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff; box-shadow: 0 4px 18px rgba(99,102,241,.4);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 4px 16px rgba(99,102,241,.38);
   }
+  .tab.active .n { opacity: .9; }
 
   /* ---------- Panel ---------- */
   .panel {
@@ -124,12 +142,12 @@
     border-radius: 18px; padding: 10px 10px 14px; backdrop-filter: blur(14px);
   }
   .panel-head {
-    display: flex; justify-content: space-between; align-items: baseline;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
     padding: 12px 16px 10px; border-bottom: 1px solid var(--card-border);
   }
   .panel-head .t { font-size: 15px; font-weight: 700; }
   .panel-head .t span { color: var(--muted); font-weight: 500; font-size: 12.5px; margin-left: 8px; }
-  .panel-head .range { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .panel-head .range { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   .row {
     display: grid; grid-template-columns: 44px 1fr 74px;
@@ -162,7 +180,7 @@
   .morg .dot { width: 7px; height: 7px; }
 
   .right { text-align: right; }
-  .score { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .row .score { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .bar {
     height: 4px; border-radius: 4px; margin-top: 6px;
     background: rgba(255,255,255,0.07); overflow: hidden;
@@ -173,6 +191,11 @@
     width: 0; transition: width .9s cubic-bezier(.22,.9,.32,1);
   }
   .row:hover .bar i { filter: brightness(1.25); }
+
+  .dimnote {
+    font-size: 11.5px; color: var(--muted); line-height: 1.7;
+    padding: 10px 16px 2px;
+  }
 
   footer { text-align: center; margin-top: 26px; color: var(--muted); font-size: 12px; line-height: 1.8; }
   footer a { color: #a5b4fc; text-decoration: none; }
@@ -194,6 +217,7 @@
   @media (max-width: 640px) {
     .champs { grid-template-columns: 1fr; }
     .row { grid-template-columns: 38px 1fr 64px; gap: 8px; padding: 8px 10px; }
+    .tab { padding: 6px 11px; font-size: 12.5px; }
   }
 </style>
 </head>
@@ -203,7 +227,7 @@
   <header>
     <div class="kicker">OpenRouter Rankings · 实时同步</div>
     <h1>AI 模型 Benchmark 排行榜</h1>
-    <div class="sub">数据源：<b>OpenRouter</b>（Artificial Analysis Index）· 每个维度 Top 20 完整排名 · 每 10 分钟自动刷新</div>
+    <div class="sub">数据源：<b>OpenRouter</b>（Artificial Analysis Index）· <b>12 个维度</b> 各取 Top 20 · 每 10 分钟自动刷新</div>
     <div class="status" id="status">
       <span class="pulse"></span>
       <span id="statusText">正在连接 OpenRouter API…</span>
@@ -221,6 +245,7 @@
       <div class="range" id="panelRange"></div>
     </div>
     <div id="list"></div>
+    <div class="dimnote" id="dimnote"></div>
   </div>
 
   <footer>
@@ -249,91 +274,72 @@ const ORGS = {
   'qwen':       { name: 'Qwen',        color: '#a78bfa' },
   'minimax':    { name: 'MiniMax',     color: '#34d399' },
   'mistralai':  { name: 'Mistral',     color: '#f97316' },
+  'allenai':    { name: 'Allen AI',    color: '#fbbf24' },
+  'nvidia':     { name: 'NVIDIA',      color: '#76b900' },
+  'microsoft':  { name: 'Microsoft',   color: '#22d3ee' },
+  'amazon':     { name: 'Amazon',      color: '#ff9900' },
+  'cohere':     { name: 'Cohere',      color: '#ec4899' },
+  'sourceful':  { name: 'Sourceful',   color: '#f472b6' },
 };
-const org = k => ORGS[k] || { name: k, color: '#94a3b8' };
+const org = k => ORGS[k] || (() => {
+  // 未知组织：按 slug 稳定生成色相，避免清一色灰点
+  let h = 0;
+  for (const c of String(k)) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const name = String(k).replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  return { name, color: `hsl(${h}, 62%, 62%)` };
+})();
 const slugOrg = slug => (slug || '').split('/')[0] || 'unknown';
 
-const CATS = ['intelligence', 'coding', 'agentic'];
-const CAT_META = {
-  intelligence: { label: 'Intelligence Index', name: '智能指数 (Intelligence Index)' },
-  coding:       { label: 'Coding Index',       name: '编码指数 (Coding Index)' },
-  agentic:      { label: 'Agentic Index',      name: '智能体指数 (Agentic Index)' },
+/* ============ 维度元数据 ============ */
+/* key 与 API 的 aaData.indexes 键名一致；展示顺序按 DIM_ORDER */
+const DIM_ORDER = [
+  'intelligence_index',
+  'coding',
+  'engineering_index',
+  'cyber_index',
+  'multilingual_index',
+  'openness_index',
+  'finance_and_accounting_index',
+  'strategy_and_ops_index',
+  'economics_index',
+  'decision_index',
+  'legal_index',
+  'healthcare_and_medical_index',
+];
+
+const DIM_META = {
+  intelligence_index:            { zh: '综合智能',  en: 'Intelligence Index',   sub: 'Artificial Analysis Intelligence Index', note: '综合推理与知识能力的总榜，官网 Benchmarks 默认维度。' },
+  coding:                        { zh: '编码',      en: 'FrontierCode 2.0',     sub: 'FrontierCode-AA 2.0 · 任务达标率', note: '原 Coding Index 已下线，改用 FrontierCode-AA 2.0 信号（0–1 达标率，此处 ×100 展示）。' },
+  engineering_index:             { zh: '工程',      en: 'Engineering',          sub: 'AA Engineering Index', note: '工程与系统设计类任务能力。' },
+  cyber_index:                   { zh: '网络安全',  en: 'Cybersecurity',        sub: 'AA Cyber Index', note: '攻防、漏洞分析与安全推理能力，样本模型较少。' },
+  multilingual_index:            { zh: '多语言',    en: 'Multilingual',         sub: 'AA Multilingual Index', note: '非英语语种表现，Gemini 系列常年领先。' },
+  openness_index:                { zh: '开放度',    en: 'Openness',             sub: 'AA Openness Index', note: '权重开放/可复现程度，开源模型排名靠前属正常。' },
+  finance_and_accounting_index:  { zh: '财会',      en: 'Finance & Accounting', sub: 'AA Finance & Accounting Index', note: '财报、会计口径与财务分析任务。' },
+  strategy_and_ops_index:        { zh: '战略运营',  en: 'Strategy & Ops',      sub: 'AA Strategy & Ops Index', note: '商业战略、运营规划类任务。' },
+  economics_index:               { zh: '经济',      en: 'Economics',           sub: 'AA Economics Index', note: '宏观与微观经济推理。' },
+  decision_index:                { zh: '决策',      en: 'Decision',            sub: 'AA Decision Index', note: '不确定性下的决策质量，样本模型较少。' },
+  legal_index:                   { zh: '法律',      en: 'Legal',               sub: 'AA Legal Index', note: '法条检索、合同与法律推理。' },
+  healthcare_and_medical_index:  { zh: '医疗健康',  en: 'Healthcare',          sub: 'AA Healthcare & Medical Index', note: '临床与医学知识类任务。' },
 };
 
-/* ============ 内置快照（API 不可用时兜底） ============ */
-const FALLBACK = {
-  intelligence: [
-    [1,'Claude Opus 5 (Adaptive Reasoning, Max Effort)','anthropic',60.7],
-    [2,'Claude Fable 5 (Adaptive Reasoning, Max Effort, Opus 4.8 Fallback)','anthropic',59.9],
-    [3,'GPT-5.6 Sol (max)','openai',58.9],
-    [4,'Kimi K3','moonshotai',57.1],
-    [5,'Claude Opus 4.8 (Adaptive Reasoning, Max Effort)','anthropic',55.7],
-    [6,'GPT-5.6 Terra (max)','openai',55.0],
-    [7,'GPT-5.5 (xhigh)','openai',54.8],
-    [8,'Grok 4.5 (high)','x-ai',53.8],
-    [9,'Claude Opus 4.7 (Adaptive Reasoning, Max Effort)','anthropic',53.5],
-    [10,'Claude Sonnet 5 (Adaptive Reasoning, Max Effort)','anthropic',53.4],
-    [11,'GPT-5.4 (xhigh)','openai',51.4],
-    [12,'GPT-5.6 Luna (max)','openai',51.2],
-    [13,'GLM-5.2 (max)','z-ai',51.1],
-    [14,'Muse Spark 1.1 (xhigh)','meta',50.6],
-    [15,'Gemini 3.5 Flash (high)','google',50.2],
-    [16,'Gemini 3.6 Flash (high)','google',50.1],
-    [17,'DeepSeek V4 Flash 0731 (Reasoning, Max Effort)','deepseek',49.9],
-    [18,'Claude Sonnet 4.6 (Adaptive Reasoning, Max Effort)','anthropic',47.2],
-    [19,'Gemini 3.1 Pro Preview','google',46.5],
-    [20,'Qwen3.7 Max','qwen',46.0],
-  ],
-  coding: [
-    [1,'GPT-5.6 Sol (xhigh)','openai',78.3],
-    [2,'Claude Opus 5 (Adaptive Reasoning, Max Effort)','anthropic',78.0],
-    [3,'GPT-5.6 Terra (max)','openai',76.7],
-    [4,'Claude Fable 5 (Adaptive Reasoning, Max Effort, Opus 4.8 Fallback)','anthropic',76.5],
-    [5,'Kimi K3','moonshotai',76.2],
-    [6,'GPT-5.5 (xhigh)','openai',74.9],
-    [7,'Claude Opus 4.8 (Adaptive Reasoning, Max Effort)','anthropic',74.3],
-    [8,'Claude Opus 4.7 (Adaptive Reasoning, Max Effort)','anthropic',73.6],
-    [9,'Grok 4.5 (high)','x-ai',72.4],
-    [10,'Claude Sonnet 5 (Adaptive Reasoning, Max Effort)','anthropic',71.5],
-    [11,'GPT-5.6 Luna (max)','openai',71.4],
-    [12,'Muse Spark 1.1 (xhigh)','meta',71.3],
-    [13,'GPT-5.4 (xhigh)','openai',71.1],
-    [14,'Gemini 3.5 Flash (high)','google',70.1],
-    [15,'Gemini 3.6 Flash (high)','google',69.2],
-    [16,'DeepSeek V4 Flash 0731 (Reasoning, Max Effort)','deepseek',69.1],
-    [17,'GLM-5.2 (max)','z-ai',68.8],
-    [18,'Gemini 3.1 Pro Preview','google',68.8],
-    [19,'Qwen3.7 Max','qwen',66.0],
-    [20,'Claude Sonnet 4.6 (Adaptive Reasoning, Max Effort)','anthropic',63.0],
-  ],
-  agentic: [
-    [1,'Claude Opus 5 (Adaptive Reasoning, Max Effort)','anthropic',55.3],
-    [2,'GPT-5.6 Sol (max)','openai',54.0],
-    [3,'Claude Fable 5 (Adaptive Reasoning, Max Effort, Opus 4.8 Fallback)','anthropic',52.8],
-    [4,'Kimi K3','moonshotai',50.1],
-    [5,'GPT-5.6 Terra (max)','openai',47.4],
-    [6,'Claude Opus 4.8 (Adaptive Reasoning, Max Effort)','anthropic',47.2],
-    [7,'Claude Sonnet 5 (Adaptive Reasoning, Max Effort)','anthropic',46.7],
-    [8,'Grok 4.5 (high)','x-ai',45.7],
-    [9,'DeepSeek V4 Flash 0731 (Reasoning, Max Effort)','deepseek',45.7],
-    [10,'GPT-5.6 Luna (max)','openai',45.6],
-    [11,'GPT-5.5 (xhigh)','openai',44.9],
-    [12,'Claude Opus 4.7 (Adaptive Reasoning, Max Effort)','anthropic',44.4],
-    [13,'GLM-5.2 (max)','z-ai',43.1],
-    [14,'GPT-5.4 (xhigh)','openai',41.1],
-    [15,'Claude Sonnet 4.6 (Adaptive Reasoning, Max Effort)','anthropic',40.8],
-    [16,'Gemini 3.6 Flash (high)','google',38.7],
-    [17,'Muse Spark 1.1 (xhigh)','meta',37.5],
-    [18,'Gemini 3.5 Flash (high)','google',37.4],
-    [19,'DeepSeek V4 Pro (Reasoning, Max Effort)','deepseek',36.4],
-    [20,'MiniMax-M3','minimax',35.4],
-  ]
-};
+function metaOf(key) {
+  if (DIM_META[key]) return DIM_META[key];
+  // 未来 API 新增维度：自动生成可读名
+  const zh = key.replace(/_index$/, '').replace(/_/g, ' ');
+  const en = zh.replace(/\b\w/g, c => c.toUpperCase());
+  return { zh: en, en, sub: 'AA ' + en, note: '' };
+}
+
+/* 内置快照 · 抓取于 2026-12-14 21:40 CST · AA Index v2 · 12 维度 Top20 */
+const SNAPSHOT_TS = '2026-12-14 21:40';
+const FALLBACK_COUNTS = {"intelligence_index":78,"coding":79,"engineering_index":78,"cyber_index":26,"multilingual_index":74,"openness_index":195,"finance_and_accounting_index":81,"strategy_and_ops_index":84,"economics_index":81,"decision_index":23,"legal_index":81,"healthcare_and_medical_index":68};
+const FALLBACK = {"intelligence_index":[[1,"Claude Fable 5.2 (Max, Default Fallback)","anthropic",65.0],[2,"GPT-6.3 Astra (Max)","openai",64.0],[3,"Gemini 4 Neon (Xhigh)","google",62.0],[4,"GPT-6.2 Astra (Max)","openai",62.0],[5,"Gemini 4 Carbon (High)","google",60.0],[6,"Claude Opus 5.5 (Max, Default Fallback)","anthropic",59.0],[7,"GPT-6 Astra (Max)","openai",57.0],[8,"GPT-6.2 Sol (Max)","openai",57.0],[9,"Claude Sonnet 5.5 (Max, Default Fallback)","anthropic",55.0],[10,"GPT-6.1 Sol (Max)","openai",55.0],[11,"Gemini 4 Hydrogen (Xhigh)","google",54.0],[12,"Gemini 4 Argon (High)","google",51.0],[13,"GPT-6.1 Terra (Max)","openai",51.0],[14,"Claude Fable 5.1 (Xhigh, Default Fallback)","anthropic",50.0],[15,"MiniMax-M4 (Max)","minimax",47.0],[16,"Kimi K3.1 Pro","moonshotai",47.0],[17,"Claude Opus 5 (Max)","anthropic",44.0],[18,"Muse Wonder (Max)","meta",44.0],[19,"GPT-6 Sol (Max)","openai",44.0],[20,"Qwen4 Max","qwen",43.0]],"coding":[[1,"Claude Fable 5.2 (High, Default Fallback)","anthropic",49.1],[2,"GPT-6.2 Astra (Xhigh)","openai",49.0],[3,"GPT-6.3 Astra (Max)","openai",48.4],[4,"Claude Opus 5.5 (Max, Default Fallback)","anthropic",46.9],[5,"Gemini 4 Neon (Xhigh)","google",44.4],[6,"GPT-6.2 Sol (Max)","openai",44.4],[7,"GPT-6 Astra (Max)","openai",42.4],[8,"GPT-6.1 Terra (Max)","openai",42.1],[9,"Claude Sonnet 5.5 (Max, Default Fallback)","anthropic",41.9],[10,"Gemini 4 Carbon (High)","google",40.6],[11,"GPT-6.1 Sol (Max)","openai",40.6],[12,"Gemini 4 Hydrogen (Xhigh)","google",39.0],[13,"GPT-6 Sol (Max)","openai",35.6],[14,"Claude Fable 5.1 (Xhigh, Default Fallback)","anthropic",35.5],[15,"Claude Haiku 5.5 (Max)","anthropic",34.9],[16,"MiniMax-M4 (Max)","minimax",32.9],[17,"Claude Opus 5 (Max)","anthropic",31.2],[18,"Tencent Hy4","tencent",31.2],[19,"Grok 4.7 (Xhigh)","x-ai",28.9],[20,"Amazon Ergo","amazon",28.8]],"engineering_index":[[1,"Claude Fable 5.2 (Max, Default Fallback)","anthropic",73.0],[2,"GPT-6.3 Astra (Max)","openai",68.0],[3,"Gemini 4 Neon (Xhigh)","google",67.0],[4,"GPT-6.2 Astra (Max)","openai",67.0],[5,"Claude Opus 5.5 (Max, Default Fallback)","anthropic",65.0],[6,"Gemini 4 Carbon (High)","google",65.0],[7,"GPT-6 Astra (Max)","openai",62.0],[8,"GPT-6.2 Sol (Max)","openai",61.0],[9,"Gemini 4 Hydrogen (Xhigh)","google",60.0],[10,"Claude Sonnet 5.5 (Max, Default Fallback)","anthropic",59.0],[11,"GPT-6.1 Sol (Max)","openai",59.0],[12,"Claude Fable 5.1 (Max, Default Fallback)","anthropic",57.0],[13,"Gemini 4 Argon (High)","google",57.0],[14,"GPT-6.1 Terra (Max)","openai",55.0],[15,"Claude Opus 5 (Max)","anthropic",51.0],[16,"MiniMax-M4 (Max)","minimax",51.0],[17,"Kimi K3.1 Pro","moonshotai",51.0],[18,"Muse Wonder (Max)","meta",50.0],[19,"Qwen4 Max","qwen",50.0],[20,"GPT-6 Sol (Max)","openai",49.0]],"cyber_index":[[1,"Kimi K3.1 Pro","moonshotai",64.0],[2,"Tencent Hy4","tencent",58.0],[3,"DeepSeek V4.1 Flash 1017 (Max)","deepseek",57.0],[4,"Grok 4.7 (Xhigh)","x-ai",56.0],[5,"MiMo-V2.6-Pro","xiaomi",56.0],[6,"Step 5","stepfun",55.0],[7,"GPT-6 Luna (Max)","openai",53.0],[8,"Mistral Large 4 (High)","mistralai",51.0],[9,"GLM-5.3-Flash (Max)","z-ai",50.0],[10,"Step 5 Preview","stepfun",48.0],[11,"Muse Spark 1.3 (Xhigh)","meta",44.0],[12,"DeepSeek V4.1 Flash (Max)","deepseek",41.0],[13,"Kimi K3 (Max)","moonshotai",41.0],[14,"GPT-6.2 Astra (Medium)","openai",41.0],[15,"Qwen3.8 27B (Xhigh)","qwen",39.0],[16,"GPT-6.2 Sol (Max)","openai",38.0],[17,"GPT-6 Sol (Max)","openai",37.0],[18,"GLM-5.3 (Max)","z-ai",36.0],[19,"Beam 1.0","reflection",34.0],[20,"GPT-6 Astra (Max)","openai",33.0]],"multilingual_index":[[1,"Gemini 3.1 Pro Preview","google",93.0],[2,"Claude Opus 4.6 (Max)","anthropic",92.0],[3,"Claude Opus 4.5 (Non-reasoning)","anthropic",91.0],[4,"Gemini 3 Flash Preview (Reasoning)","google",91.0],[5,"GPT-5 (High)","openai",91.0],[6,"GPT-5.1 (High)","openai",91.0],[7,"Claude Sonnet 4.6 (Max)","anthropic",90.0],[8,"Gemini 2.5 Pro","google",90.0],[9,"GPT-5.1 Codex (High)","openai",90.0],[10,"GPT-5.2 (Medium)","openai",90.0],[11,"Qwen3.5 397B A17B (Reasoning)","qwen",90.0],[12,"Claude 4.5 Sonnet (Reasoning)","anthropic",89.0],[13,"Gemini 2.5 Flash Preview (Sep '25) (Reasoning)","google",89.0],[14,"GPT-5.4 mini (Xhigh)","openai",89.0],[15,"Qwen3.5 122B A10B (Reasoning)","qwen",89.0],[16,"Grok 4","x-ai",89.0],[17,"Grok 4.20 0309 (Reasoning)","x-ai",89.0],[18,"DeepSeek V3.2 Speciale","deepseek",88.0],[19,"DeepSeek V3.2 (Reasoning)","deepseek",87.0],[20,"DeepSeek V3.2 Exp (Reasoning)","deepseek",87.0]],"openness_index":[[1,"OLMo 2 32B","allenai",89.0],[2,"Olmo 3 7B Think","allenai",89.0],[3,"Olmo 3.1 32B Think","allenai",89.0],[4,"Olmo 3 7B Instruct","allenai",89.0],[5,"K2-V2 (High)","moonshotai",89.0],[6,"K2 Think V2","moonshotai",89.0],[7,"NVIDIA Nemotron 3 Nano 30B A3B (Non-reasoning)","nvidia",83.0],[8,"Nemotron 3 Super 120B A12B (Reasoning)","nvidia",83.0],[9,"Nemotron 3 Ultra 550B A55B (Reasoning)","nvidia",83.0],[10,"Nemotron 3.5 Lightning","nvidia",83.0],[11,"Nemotron 3.5 Super VL","nvidia",83.0],[12,"Molmo2-8B","allenai",72.0],[13,"Granite 4.2 8B","ibm-granite",72.0],[14,"NVIDIA Nemotron Nano 12B v2 VL (Non-reasoning)","nvidia",72.0],[15,"NVIDIA Nemotron Nano 9B V2 (Non-reasoning)","nvidia",72.0],[16,"INTELLECT-3 (Based on GLM-4.5-Air)","prime-intellect",72.0],[17,"Granite 4.1 8B","ibm-granite",61.0],[18,"ERNIE 4.5 300B A47B","baidu",56.0],[19,"Granite 4.0 Micro","ibm-granite",56.0],[20,"Nemotron 3 Nano Omni 30B A3B Reasoning","nvidia",56.0]],"finance_and_accounting_index":[[1,"Claude Fable 5.2 (Max, Default Fallback)","anthropic",65.0],[2,"Gemini 4 Neon (Xhigh)","google",65.0],[3,"Gemini 4 Carbon (High)","google",63.0],[4,"GPT-6.2 Astra (Max)","openai",61.0],[5,"GPT-6.3 Astra (Max)","openai",61.0],[6,"Claude Opus 5.5 (Max, Default Fallback)","anthropic",59.0],[7,"Gemini 4 Hydrogen (Xhigh)","google",58.0],[8,"GPT-6 Astra (Max)","openai",57.0],[9,"GPT-6.2 Sol (Max)","openai",57.0],[10,"Claude Sonnet 5.5 (Max, Default Fallback)","anthropic",56.0],[11,"Gemini 4 Argon (High)","google",56.0],[12,"GPT-6.1 Sol (Max)","openai",56.0],[13,"Claude Fable 5.1 (Max, Default Fallback)","anthropic",54.0],[14,"Qwen4 Max","qwen",54.0],[15,"MiniMax-M4 (Max)","minimax",53.0],[16,"Kimi K3.1 Pro","moonshotai",53.0],[17,"Step 5","stepfun",52.0],[18,"Grok 4.7 (Xhigh)","x-ai",52.0],[19,"Muse Wonder (Max)","meta",51.0],[20,"GLM-5.4 (Max)","z-ai",51.0]],"strategy_and_ops_index":[[1,"Claude Fable 5.2 (Max, Default Fallback)","anthropic",67.0],[2,"Gemini 4 Neon (Xhigh)","google",64.0],[3,"GPT-6.2 Astra (Max)","openai",63.0],[4,"GPT-6.3 Astra (Max)","openai",63.0],[5,"Claude Opus 5.5 (Max, Default Fallback)","anthropic",61.0],[6,"Gemini 4 Carbon (High)","google",61.0],[7,"GPT-6.2 Sol (Max)","openai",59.0],[8,"Claude Fable 5.1 (Max, Default Fallback)","anthropic",58.0],[9,"Claude Sonnet 5.5 (Max, Default Fallback)","anthropic",58.0],[10,"Gemini 4 Hydrogen (Xhigh)","google",58.0],[11,"Kimi K3.1 Pro","moonshotai",58.0],[12,"GPT-6 Astra (Max)","openai",58.0],[13,"GPT-6.1 Sol (Max)","openai",58.0],[14,"Gemini 4 Argon (High)","google",57.0],[15,"Qwen4 Max","qwen",57.0],[16,"MiniMax-M4 (Max)","minimax",55.0],[17,"Grok 4.7 (Xhigh)","x-ai",55.0],[18,"Claude Opus 5 (Max)","anthropic",54.0],[19,"Muse Wonder (High)","meta",54.0],[20,"Step 5","stepfun",53.0]],"economics_index":[[1,"Claude Fable 5.2 (Max, Default Fallback)","anthropic",67.0],[2,"Gemini 4 Neon (Xhigh)","google",62.0],[3,"GPT-6.3 Astra (Max)","openai",62.0],[4,"GPT-6.2 Astra (Max)","openai",61.0],[5,"Claude Opus 5.5 (Max, Default Fallback)","anthropic",60.0],[6,"Gemini 4 Carbon (High)","google",60.0],[7,"Claude Fable 5.1 (Max, Default Fallback)","anthropic",57.0],[8,"GPT-6 Astra (Max)","openai",57.0],[9,"GPT-6.2 Sol (Max)","openai",57.0],[10,"GPT-6.1 Sol (Max)","openai",56.0],[11,"Gemini 4 Hydrogen (Xhigh)","google",55.0],[12,"Claude Sonnet 5.5 (Max, Default Fallback)","anthropic",54.0],[13,"Gemini 4 Argon (High)","google",53.0],[14,"Qwen4 Max","qwen",51.0],[15,"Claude Opus 5 (Max)","anthropic",50.0],[16,"Muse Wonder (Max)","meta",50.0],[17,"MiniMax-M4 (Max)","minimax",50.0],[18,"Kimi K3.1 Pro","moonshotai",50.0],[19,"GPT-6 Sol (Max)","openai",48.0],[20,"GPT-6.1 Terra (Max)","openai",48.0]],"decision_index":[[1,"Claude Haiku 5.5 (Max)","anthropic",76.0],[2,"d1.3-ultra","liquid",76.0],[3,"GPT-6 Luna (Max)","openai",76.0],[4,"d1.2-ultra","liquid",75.0],[5,"Mammoth 27B","baseten",71.0],[6,"d1-ultra","liquid",71.0],[7,"Decider v1.2","perplexity",70.0],[8,"Decider v1.3","perplexity",70.0],[9,"d1.2","liquid",69.0],[10,"Microsoft-Decision-1.1","microsoft",68.0],[11,"Elephant 9B","baseten",66.0],[12,"Gemini Decision 1","google",66.0],[13,"d1.1","liquid",66.0],[14,"Jev 1.14","typesafe",66.0],[15,"Decider Flash v1.3","perplexity",64.0],[16,"Mercury Decide","inception",62.0],[17,"Microsoft-Decision-1","microsoft",62.0],[18,"Drex 2.0","nace-ai",62.0],[19,"d1","liquid",61.0],[20,"Clef","cloudflare",60.0]],"legal_index":[[1,"Gemini 4 Neon (Xhigh)","google",64.0],[2,"Claude Fable 5.2 (Max, Default Fallback)","anthropic",63.0],[3,"Gemini 4 Carbon (High)","google",62.0],[4,"GPT-6.2 Astra (Max)","openai",59.0],[5,"GPT-6.3 Astra (Persistent)","openai",59.0],[6,"Claude Opus 5.5 (Max, Default Fallback)","anthropic",58.0],[7,"Gemini 4 Hydrogen (Xhigh)","google",57.0],[8,"GPT-6 Astra (Max)","openai",56.0],[9,"Gemini 4 Argon (High)","google",55.0],[10,"GPT-6.2 Sol (Max)","openai",55.0],[11,"Claude Fable 5.1 (Max, Default Fallback)","anthropic",54.0],[12,"GPT-6.1 Sol (Max)","openai",54.0],[13,"Claude Sonnet 5.5 (Max, Default Fallback)","anthropic",52.0],[14,"Claude Opus 5 (Max)","anthropic",51.0],[15,"Qwen4 Max","qwen",50.0],[16,"Kimi K3.1 Pro","moonshotai",49.0],[17,"Muse Wonder (Max)","meta",47.0],[18,"Step 5","stepfun",47.0],[19,"Grok 4.7 (High)","x-ai",47.0],[20,"MiniMax-M4 (Max)","minimax",46.0]],"healthcare_and_medical_index":[[1,"Claude Fable 5.2 (Max, Default Fallback)","anthropic",65.0],[2,"Gemini 4 Neon (Xhigh)","google",60.0],[3,"Claude Opus 5.5 (Max, Default Fallback)","anthropic",58.0],[4,"Gemini 4 Carbon (High)","google",57.0],[5,"GPT-6.2 Astra (Max)","openai",57.0],[6,"Claude Sonnet 5.5 (Max, Default Fallback)","anthropic",54.0],[7,"GPT-6 Astra (Max)","openai",54.0],[8,"Gemini 4 Hydrogen (Xhigh)","google",53.0],[9,"GPT-6.2 Sol (Max)","openai",53.0],[10,"Kimi K3.1 Pro","moonshotai",52.0],[11,"GPT-6.1 Sol (Max)","openai",52.0],[12,"Claude Fable 5.1 (Max, Default Fallback)","anthropic",51.0],[13,"Gemini 4 Argon (High)","google",51.0],[14,"Muse Wonder (Max)","meta",49.0],[15,"Qwen4 Max","qwen",48.0],[16,"Claude Opus 5 (Max)","anthropic",47.0],[17,"MiniMax-M4 (Max)","minimax",47.0],[18,"Step 5","stepfun",47.0],[19,"Grok 4.7 (Xhigh)","x-ai",47.0],[20,"Amazon Ergo","amazon",46.0]]};
 
 /* ============ 状态 ============ */
 let DATA = JSON.parse(JSON.stringify(FALLBACK));
+let COUNTS = Object.assign({}, FALLBACK_COUNTS);   // 每个维度的参评模型总数（未截断）
 let live = false;
-let active = 'intelligence';
+let active = null;
 let fetching = false;
 
 const $ = id => document.getElementById(id);
@@ -349,6 +355,16 @@ function fmtTime(d) {
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
+function sortDims(keys) {
+  return [...keys].sort((a, b) => {
+    const ia = DIM_ORDER.indexOf(a), ib = DIM_ORDER.indexOf(b);
+    if (ia === -1 && ib === -1) return a.localeCompare(b);
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  });
+}
+
 /* ============ 实时拉取 ============ */
 const API_URL = 'https://openrouter.ai/api/frontend/v1/rankings/benchmarks';
 // 多数据源：官方直连 → CORS 代理中转（应对部分地区/网络环境直连被拦截）
@@ -356,6 +372,51 @@ const SOURCES = [
   { url: API_URL, label: '官网直连' },
   { url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(API_URL), label: '中转代理' },
 ];
+
+/**
+ * 把 API 任意版本的结构摊平成 {dimKey: [[rank, name, org, score], ...]}。
+ * 兼容：
+ *   · 新结构 aaData.indexes.{xxx_index: [...]}  （2026-11 起）
+ *   · 旧结构 aaData.{intelligence, coding, agentic: [...]}
+ *   · aaData.codingSignal.models（FrontierCode，0–1 fraction）
+ * 任一维度缺失只跳过该维度，不整体失败 —— API 加减维度不会白屏。
+ */
+function buildData(payload) {
+  const aa = payload && payload.data && payload.data.aaData;
+  if (!aa || typeof aa !== 'object') return null;
+
+  const buckets = [];
+  if (aa.indexes && typeof aa.indexes === 'object') {
+    for (const [k, arr] of Object.entries(aa.indexes)) {
+      if (Array.isArray(arr) && arr.length) buckets.push({ key: k, rows: arr, scale: 1 });
+    }
+  }
+  for (const k of ['intelligence', 'coding', 'agentic']) {
+    if (Array.isArray(aa[k]) && aa[k].length) buckets.push({ key: k, rows: aa[k], scale: 1 });
+  }
+  const cs = aa.codingSignal;
+  if (cs && Array.isArray(cs.models) && cs.models.length) {
+    buckets.push({ key: 'coding', rows: cs.models, scale: cs.scale === 'fraction' ? 100 : 1 });
+  }
+
+  const out = {};
+  const counts = {};
+  for (const b of buckets) {
+    const rows = [];
+    let total = 0;
+    for (const r of b.rows) {
+      if (!r || typeof r.score !== 'number' || !isFinite(r.score)) continue;
+      total++;
+      if (rows.length >= 20) continue;
+      const slug = r.permaslug || r.openrouter_slug || r.heuristic_openrouter_slug || r.uid || '';
+      const name = r.aa_name || r.display_name || r.vals_model_label ||
+                   r.heuristic_openrouter_slug || r.uid || 'Unknown';
+      rows.push([rows.length + 1, name, slugOrg(slug), Math.round(r.score * b.scale * 10) / 10]);
+    }
+    if (rows.length) { out[b.key] = rows; counts[b.key] = total; }
+  }
+  return Object.keys(out).length ? { data: out, counts } : null;
+}
 
 async function fetchLive() {
   if (fetching) return;
@@ -365,32 +426,30 @@ async function fetchLive() {
   let lastErr = '';
   for (const src of SOURCES) {
     try {
-      const res = await fetch(src.url, { headers: { 'Accept': 'application/json' } });
+      const res = await fetch(src.url, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const json = await res.json();
-      const aa = json?.data?.aaData;
-      if (!aa || !aa.intelligence || !aa.coding || !aa.agentic) throw new Error('unexpected payload');
+      const parsed = buildData(json);
+      if (!parsed) throw new Error('payload 无可用维度');
 
-      const newData = {};
-      for (const cat of CATS) {
-        newData[cat] = aa[cat].slice(0, 20).map((r, i) => [
-          i + 1,
-          r.aa_name || r.heuristic_openrouter_slug || r.uid || 'Unknown',
-          slugOrg(r.permaslug || r.heuristic_openrouter_slug || r.uid),
-          typeof r.score === 'number' ? r.score : 0
-        ]);
-      }
-      DATA = newData;
+      DATA = parsed.data;
+      COUNTS = parsed.counts;
+      if (!DATA[active]) active = sortDims(Object.keys(DATA))[0];
       live = true;
-      setStatus('● 实时数据（' + src.label + '）· 更新于 <span class="ts">' + fmtTime(new Date()) + '</span> · 自动刷新中', 'live');
+      const lm = res.headers.get('last-modified');
+      const when = lm ? '数据更新于 <span class="ts">' + fmtTime(new Date(lm)) + '</span>'
+                      : '拉取于 <span class="ts">' + fmtTime(new Date()) + '</span>';
+      setStatus('● 实时数据 · ' + src.label + ' · ' + when + ' · 自动刷新中', 'live');
       render();
+      btn.disabled = false;
+      fetching = false;
       return;
     } catch (e) {
       lastErr = e.message;
     }
   }
   live = false;
-  setStatus('● 离线快照 · OpenRouter API 不可用（' + lastErr + '）· 每 2 分钟自动重试', 'offline');
+  setStatus('● 离线快照 · API 不可用（' + lastErr + '）· 每 2 分钟自动重试', 'offline');
   fetching = false;
   btn.disabled = false;
 }
@@ -404,18 +463,25 @@ function manualRefresh() {
 function renderChamps() {
   const el = $('champs');
   el.innerHTML = '';
-  CATS.forEach(k => {
-    const d = DATA[k];
-    if (!d || !d.length) return;
-    const top = d[0];
-    const o = org(top[2]);
+  const d = DATA[active] || [];
+  const m = metaOf(active);
+  const total = COUNTS[active] || d.length;
+  d.slice(0, 3).forEach((row, i) => {
+    const [rk, name, orgk, score] = row;
+    const o = org(orgk);
+    const diff = d[0][3] - score;
+    const gap = i === 0
+      ? `榜首 · 共 ${total} 款参评`
+      : diff <= 0 ? '并列第 1 · 同分'
+      : `落后榜首 −${diff.toFixed(1)}`;
     const card = document.createElement('div');
-    card.className = 'champ';
+    card.className = 'champ c' + rk;
     card.innerHTML = `
-      <div class="lbl">${CAT_META[k].label} 冠军</div>
-      <div class="model">${top[1]}</div>
+      <div class="lbl"><span class="medal m${rk}">${rk}</span>${m.zh} · 第 ${rk} 名</div>
+      <div class="model" title="${name}">${name}</div>
       <div class="org"><span class="dot" style="background:${o.color}"></span>${o.name}</div>
-      <div class="score">${top[3]}<small> / AI指数</small></div>`;
+      <div class="score" style="color:${o.color}">${score}<small> / 100</small></div>
+      <div class="gap${i === 0 ? ' up' : ''}">${gap}</div>`;
     el.appendChild(card);
   });
 }
@@ -423,22 +489,31 @@ function renderChamps() {
 function renderTabs() {
   const el = $('tabs');
   el.innerHTML = '';
-  CATS.forEach(k => {
+  sortDims(Object.keys(DATA)).forEach(k => {
+    const m = metaOf(k);
     const b = document.createElement('button');
     b.className = 'tab' + (k === active ? ' active' : '');
-    b.textContent = CAT_META[k].label;
-    b.onclick = () => { active = k; renderTabs(); renderList(); };
+    b.innerHTML = m.zh;
+    b.title = `${m.zh} · ${m.en} · 共 ${COUNTS[k] || (DATA[k] || []).length} 款参评`;
+    b.onclick = () => {
+      active = k;
+      renderTabs(); renderChamps(); renderList();
+      history.replaceState(null, '', '#' + k);
+    };
     el.appendChild(b);
   });
 }
 
 function renderList() {
   const d = DATA[active] || [];
-  $('panelTitle').innerHTML =
-    `${CAT_META[active].name}<span>Top ${d.length} · Artificial Analysis Index Score</span>`;
+  const m = metaOf(active);
+  const total = COUNTS[active] || d.length;
+  $('panelTitle').innerHTML = `${m.zh} <span>${m.en} · Top ${d.length} / 共 ${total} 款</span>`;
   const max = d.length ? d[0][3] : 1;
-  const min = d.length ? d[d.length-1][3] : 0;
+  const min = d.length ? d[d.length - 1][3] : 0;
+  const span = (max - min) || 1;   // 榜单内 min-max 归一化，末位仍有 8% 长度
   $('panelRange').textContent = `分数区间 ${min} – ${max}`;
+  $('dimnote').textContent = m.note;
 
   const list = $('list');
   list.innerHTML = '';
@@ -455,7 +530,7 @@ function renderList() {
       </div>
       <div class="right">
         <div class="score" style="color:${o.color}">${score}</div>
-        <div class="bar"><i data-w="${(score/max*100).toFixed(1)}%"></i></div>
+        <div class="bar"><i data-w="${(8 + (score - min) / span * 92).toFixed(1)}%"></i></div>
       </div>`;
     list.appendChild(row);
   });
@@ -465,12 +540,15 @@ function renderList() {
 }
 
 function render() {
-  renderChamps();
   renderTabs();
+  renderChamps();
   renderList();
 }
 
 /* ============ 启动 ============ */
+const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+active = (hash && DATA[hash]) ? hash : sortDims(Object.keys(DATA))[0];
+setStatus('● 内置快照（' + SNAPSHOT_TS + '）· 正在连 OpenRouter API…', 'offline');
 render();
 fetchLive();
 setInterval(fetchLive, 10 * 60 * 1000);        // 每 10 分钟自动刷新
