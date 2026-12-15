@@ -650,6 +650,7 @@ const VISIT_BASE = 'https://ntfy.sh/' + VISIT_TOPIC;
 const VISIT_TZ = 'Asia/Shanghai';
 const VISIT_WINDOW = '12h';
 let visLoaded = false;
+let visSig = null;
 
 function fetchTimeout(url, opts, ms) {
   const ctl = new AbortController();
@@ -771,6 +772,9 @@ async function loadVisitors() {
       .filter(ev => ev && ev.event === 'message' && ev.topic === VISIT_TOPIC && typeof ev.time === 'number')
       .sort((a, b) => b.time - a.time);
     visLoaded = true;
+    const sig = events.slice(0, 5).map(ev => ev.id).join('|');
+    if (sig === visSig) return;          // 列表无变化不重绘，避免每分钟闪动
+    visSig = sig;
     renderVisitors(events);
   } catch (e) {
     if (!visLoaded) {
@@ -780,7 +784,12 @@ async function loadVisitors() {
   }
 }
 
-recordVisit().then(loadVisitors);
+recordVisit().then(() => {
+  loadVisitors();
+  // 刚提交的这条可能尚未进入轮询结果，隔几秒补拉两次，让自己的到访立刻可见
+  setTimeout(loadVisitors, 1500);
+  setTimeout(loadVisitors, 4000);
+});
 setInterval(() => { if (!document.hidden) loadVisitors(); }, 60 * 1000);
 </script>
 </body>
