@@ -214,6 +214,44 @@
   }
   .stats b { color: #c7cdf0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
+  /* ---------- 最近访客（城市 · 时间） ---------- */
+  .visitors {
+    max-width: 430px; margin: 12px auto 0; text-align: left;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 11px 16px 9px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .visitors .v-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .visitors .v-title { font-size: 12.5px; font-weight: 700; color: #c7cdf0; }
+  .visitors .v-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .v-row {
+    display: flex; align-items: center; gap: 9px; padding: 6px 0;
+    font-size: 12.5px; line-height: 1.35;
+    animation: fadeIn .3s ease backwards;
+  }
+  .v-row + .v-row { border-top: 1px dashed rgba(255,255,255,0.05); }
+  .v-idx {
+    width: 17px; height: 17px; border-radius: 5px; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    background: rgba(255,255,255,0.06); font-variant-numeric: tabular-nums;
+  }
+  .v-row:first-child .v-idx {
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+  }
+  .v-city {
+    flex: 1; min-width: 0; color: var(--text); font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .v-time {
+    color: var(--muted); font-size: 11.5px; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .v-empty { padding: 10px 0 6px; font-size: 12px; color: var(--muted); text-align: center; }
+
   @media (max-width: 640px) {
     .champs { grid-template-columns: 1fr; }
     .row { grid-template-columns: 38px 1fr 64px; gap: 8px; padding: 8px 10px; }
@@ -252,6 +290,13 @@
     <div class="stats" id="stats" title="由不蒜子提供统计">
       <span class="stat">👁 总访问量 <b id="busuanzi_value_site_pv">—</b></span>
       <span class="stat">👤 访客数 <b id="busuanzi_value_site_uv">—</b></span>
+    </div>
+    <div class="visitors" id="visitors">
+      <div class="v-head">
+        <span class="v-title">🧭 最近访客</span>
+        <span class="v-sub">城市 · 北京时间</span>
+      </div>
+      <div id="visitorList"><div class="v-empty">正在读取访客动态…</div></div>
     </div>
     分数来自 <a href="https://openrouter.ai/api/frontend/v1/rankings/benchmarks" target="_blank">OpenRouter Rankings API</a>
     （Artificial Analysis Index），页面打开时实时拉取，与官网榜单同步<br>
@@ -593,6 +638,150 @@ setTimeout(() => {
     if (stats) stats.style.opacity = '.35';
   }
 }, 8000);
+
+/* ============ 最近访客（城市 · 时间） ============
+ * 纯静态站没有后端：用 ntfy.sh 公共 topic 当「追加式访客事件流」——
+ *   到访 → 前端查 IP 城市 → POST 一条 {c: "城市"}（服务端打时间戳）
+ *   展示 → 轮询 topic 最近 12h 的消息，按时间倒序取前 5 条
+ * 只存城市名，不存 IP、不存 UA；topic 消息 12 小时后由 ntfy 自动过期。
+ */
+const VISIT_TOPIC = 'or-rankings-vis-9x4k2mq7td';
+const VISIT_BASE = 'https://ntfy.sh/' + VISIT_TOPIC;
+const VISIT_TZ = 'Asia/Shanghai';
+const VISIT_WINDOW = '12h';
+let visLoaded = false;
+
+function fetchTimeout(url, opts, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  return fetch(url, Object.assign({ signal: ctl.signal }, opts || {}))
+    .finally(() => clearTimeout(t));
+}
+
+const trimCity = s => String(s || '').trim().replace(/市$/, '');
+
+/* IP → 城市：优先中文归属地（国内快），兜底 ipwho.is（海外可用） */
+async function detectCity() {
+  try {
+    const r = await fetchTimeout('https://api.vore.top/api/IPdata', { cache: 'no-store' }, 3500);
+    if (r.ok) {
+      const j = await r.json();
+      const d = j && j.code === 200 && j.ipdata;
+      if (d) {
+        if (j.ipinfo && j.ipinfo.cnip) {
+          const city = trimCity(d.info2) || trimCity(d.info1);
+          if (city) return city;
+        } else {
+          const city = String(d.info3 || d.info2 || '').trim();
+          const country = String(d.info1 || '').trim();
+          if (city) return (country && country !== '中国') ? city + ' · ' + country : city;
+        }
+      }
+    }
+  } catch (e) { /* 换下一个源 */ }
+  try {
+    const r = await fetchTimeout('https://ipwho.is/', { cache: 'no-store' }, 3500);
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.success !== false) {
+        const city = String(j.city || j.region || '').trim();
+        const cc = String(j.country_code || '').trim();
+        const country = String(j.country || '').trim();
+        if (city) return (country && cc !== 'CN') ? city + ' · ' + country : city;
+      }
+    }
+  } catch (e) { /* 放弃，本次不记录 */ }
+  return '';
+}
+
+function visitRecorded() {
+  try { return sessionStorage.getItem('or_vis_recorded') === '1'; } catch (e) { return false; }
+}
+function markRecorded() {
+  try { sessionStorage.setItem('or_vis_recorded', '1'); } catch (e) { /* 隐私模式：忽略 */ }
+}
+
+async function recordVisit() {
+  if (visitRecorded()) return;
+  markRecorded();                       // 先占位：同一会话刷新不重复刷屏
+  const city = await detectCity();
+  if (!city) return;
+  try {
+    await fetchTimeout(VISIT_BASE, {
+      method: 'POST',
+      body: JSON.stringify({ c: city }),
+      keepalive: true,
+    }, 5000);
+  } catch (e) { /* 记录失败静默，不影响页面 */ }
+}
+
+function fmtVisitTime(sec) {
+  try {
+    const parts = {};
+    new Intl.DateTimeFormat('zh-CN', {
+      timeZone: VISIT_TZ, month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false, hourCycle: 'h23',
+    }).formatToParts(new Date(sec * 1000)).forEach(p => { parts[p.type] = p.value; });
+    return `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
+  } catch (e) {
+    return new Date(sec * 1000).toISOString().slice(5, 19).replace('T', ' ');
+  }
+}
+
+function parseCity(msg) {
+  try {
+    const m = JSON.parse(msg);
+    const c = String((m && (m.c || m.city)) || '').replace(/[\u0000-\u001f<>]/g, '').trim();
+    return c.slice(0, 24) || '未知';
+  } catch (e) {
+    return '未知';
+  }
+}
+
+function renderVisitors(events) {
+  const el = $('visitorList');
+  if (!el) return;
+  el.innerHTML = '';
+  if (!events.length) {
+    el.innerHTML = '<div class="v-empty">近 12 小时暂无访客记录，来做第一位 👋</div>';
+    return;
+  }
+  events.slice(0, 5).forEach((ev, i) => {
+    const row = document.createElement('div');
+    row.className = 'v-row';
+    row.style.animationDelay = (i * 45) + 'ms';
+    row.innerHTML = `<span class="v-idx">${i + 1}</span><span class="v-city"></span><span class="v-time"></span>`;
+    row.querySelector('.v-city').textContent = parseCity(ev.message);
+    const timeEl = row.querySelector('.v-time');
+    timeEl.textContent = fmtVisitTime(ev.time);
+    timeEl.title = '北京时间 · ' + new Date(ev.time * 1000).toLocaleString('zh-CN', { timeZone: VISIT_TZ });
+    el.appendChild(row);
+  });
+}
+
+async function loadVisitors() {
+  try {
+    const r = await fetchTimeout(VISIT_BASE + '/json?poll=1&since=' + VISIT_WINDOW, { cache: 'no-store' }, 6000);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const text = await r.text();
+    const events = text.split('\n')
+      .filter(l => l.trim())
+      .map(l => { try { return JSON.parse(l); } catch (e) { return null; } })
+      .filter(ev => ev && ev.event === 'message' && ev.topic === VISIT_TOPIC && typeof ev.time === 'number')
+      .sort((a, b) => b.time - a.time);
+    visLoaded = true;
+    renderVisitors(events);
+  } catch (e) {
+    if (!visLoaded) {
+      const el = $('visitorList');
+      if (el) el.innerHTML = '<div class="v-empty">访客动态暂不可用（已只保留访问计数）</div>';
+    }
+  }
+}
+
+recordVisit().then(loadVisitors);
+setInterval(() => { if (!document.hidden) loadVisitors(); }, 60 * 1000);
 </script>
 </body>
 </html>
